@@ -52,6 +52,16 @@ header h1{max-width:720px}header>p{max-width:600px;text-wrap:balance;color:var(-
 <div id="versus" hidden><p id="verdict"></p><button class="txt" id="remove" type="button">Remove comparison</button></div></div></section>
 
 <style>
+.story{margin-top:72px}.story>p{max-width:660px;color:var(--soft);margin-top:14px}
+#plot{display:block;width:100%;margin-top:22px;cursor:crosshair}#plot text{font:15px "Libre Franklin",sans-serif;fill:var(--ink)}#plot .ax{fill:var(--soft)}#plot .lb{font-weight:600;stroke:#fff;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+#read{font-size:16px;margin-top:8px}
+</style>
+<section class="story"><h2 style="max-width:760px">Babson, Bentley, and Harvey Mudd outperform similar schools</h2>
+<p>Their former students earn 36% to 66% more than expected. The typical school with a similar academic focus falls about 2% below. Select any point to view that college.</p>
+<svg id="plot" role="img" aria-label="Scatter chart of expected and actual earnings for 1,355 colleges, with the chosen colleges marked. Colleges above the dashed line earn more than expected."></svg>
+<div id="read" aria-hidden="true"></div></section>
+
+<style>
 #method{margin-top:64px;background:var(--pale);border-radius:24px;padding:clamp(28px,4vw,44px)}#method>p{max-width:720px;margin-top:14px}
 #method ol{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:28px 36px}#method li{flex:1 1 250px}#method li p{font-size:16px}#method h3{font-size:24px}
 .acc{display:flex;flex-wrap:wrap;gap:20px 36px;margin-top:30px;padding-top:26px;border-top:1px solid #cfd5e3}.acc div{flex:1 1 200px;font-size:16px;line-height:1.4}.acc b{display:block;font:500 42px/1.05 var(--serif);color:var(--blue);margin-bottom:4px}
@@ -65,16 +75,6 @@ header h1{max-width:720px}header>p{max-width:600px;text-wrap:balance;color:var(-
 </ol>
 <div class="acc"><div><b>76%</b>of the variation in earnings between colleges is explained by the model</div><div><b>$5,600</b>is the average difference between predicted and actual earnings</div><div><b>65%</b>of colleges fall within 10% of their prediction, so small gaps are not meaningful</div></div>
 </section>
-
-<style>
-.story{margin-top:72px}.story>p{max-width:660px;color:var(--soft);margin-top:14px}
-#plot{display:block;width:100%;margin-top:22px;cursor:crosshair}#plot text{font:15px "Libre Franklin",sans-serif;fill:var(--ink)}#plot .ax{fill:var(--soft)}#plot .lb{font-weight:600;stroke:#fff;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
-#read{font-size:16px;margin-top:8px}
-</style>
-<section class="story"><h2 style="max-width:760px">Babson, Bentley, and Harvey Mudd outperform similar schools</h2>
-<p>Their former students earn 36% to 66% more than expected. The typical school with a similar academic focus falls about 2% below. Select any point to view that college.</p>
-<svg id="plot" role="img" aria-label="Scatter chart of expected and actual earnings for 1,355 colleges, with the chosen colleges marked. Colleges above the dashed line earn more than expected."></svg>
-<div id="read" aria-hidden="true"></div></section>
 
 <style>
 #groups{display:flex;flex-wrap:wrap;gap:36px 40px;margin-top:28px}#groups>div{flex:1 1 280px}#groups p{margin-top:14px;font-size:16px}
