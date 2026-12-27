@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>College earnings explorer</title>
-<meta name="description" content="Look up what a college's former students earn, and what you'd expect them to earn. Covers 1,355 U.S. colleges.">
-<meta name="claude:search" content="Search 1,355 US colleges to compare what former students earn with what a regression model expects, and add a second college to compare. Shows a result card, a scatter chart, twelve standout colleges in three groups, what goes with higher earnings, the method and its limits. A college lookup and comparison tool in white and cobalt blue with serif headings.">
+<meta name="description" content="Compare actual and expected earnings for former students of 1,355 U.S. colleges.">
+<meta name="claude:search" content="Search 1,355 US colleges to compare what former students earn with what a regression model expects, and add a second college to compare. Shows a result card, a scatter chart, twelve standout colleges in three groups, how expected earnings are calculated, factors associated with higher earnings, and limitations. A college lookup and comparison tool in white and cobalt blue with serif headings.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Libre+Franklin:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light;--ink:#10131c;--soft:#4a5166;--blue:#1a46d8;--rust:#b8400e;--pale:#f2f4f9;--line:#d5daea;--serif:Newsreader,Georgia,serif}
@@ -18,7 +18,7 @@ p{margin:0}a{color:var(--blue)}button,input{font:inherit;color:inherit}button{cu
 
 <style>
 header{padding:clamp(36px,6vw,68px) 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-header h1{max-width:720px}header>p{max-width:560px;color:var(--soft);font-size:18px}
+header h1{max-width:720px}header>p{max-width:600px;text-wrap:balance;color:var(--soft);font-size:18px}
 .find{position:relative;width:100%;text-align:left}header .find{max-width:680px;margin-top:12px}
 .find input{width:100%;height:66px;padding:0 28px;border:2px solid var(--ink);border-radius:33px;background:#fff;font-size:19px}
 .find ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 8px);margin:0;padding:8px;list-style:none;background:#fff;border:2px solid var(--ink);border-radius:20px;max-height:380px;overflow:auto}
@@ -26,9 +26,10 @@ header h1{max-width:720px}header>p{max-width:560px;color:var(--soft);font-size:1
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
 <header>
-<h1>Does your college beat its expected earnings?</h1>
-<p>See what former students earn, and what you'd expect given who the college admits and what they study.</p>
+<h1>Does your college outperform its expected earnings?</h1>
+<p>Compare what a college's former students earn 10 years after enrolling with what its admissions, student body, and majors predict.</p>
 <div class="find"><label class="sr" for="q">Search for a college</label><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="q-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Enter a college name or nickname"><ul id="q-list" role="listbox" aria-label="Matching colleges" hidden></ul></div>
+<a href="#method">How are expected earnings calculated?</a>
 </header>
 
 <style>
@@ -38,7 +39,7 @@ header h1{max-width:720px}header>p{max-width:560px;color:var(--soft);font-size:1
 .big b{font:500 clamp(76px,9vw,100px)/.95 var(--serif);letter-spacing:-.03em}.big strong{font-size:19px;font-weight:600}
 .info{flex:2 1 380px;padding:32px 36px;display:flex;flex-direction:column;gap:18px}.info h2{font-size:34px;line-height:1.1}.place{color:var(--soft);font-size:16px;margin-top:6px}
 .bar div{display:flex;justify-content:space-between;gap:12px;font-weight:600}.bar i{display:block;height:16px;margin-top:6px;border-radius:8px;background:#a9b4d0}.bar.act i{background:var(--c)}
-.facts{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:16px}.note{font-size:15px;line-height:1.45;border-top:1px solid #cfd5e3;padding-top:12px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:16px}.def{font-size:15px;color:var(--soft);order:0}.note{font-size:15px;line-height:1.45;border-top:1px solid #cfd5e3;padding-top:12px}
 .cmp{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:18px}
 #add{min-height:48px;padding:0 24px;border:2px solid var(--ink);border-radius:24px;background:#fff;font-weight:600}#add:hover{background:#e9eefc}
 #adding{display:flex;align-items:flex-end;gap:12px;width:100%;max-width:560px}#adding label{display:block;font-weight:600;margin-bottom:6px}#adding input{height:52px;padding:0 20px;font-size:17px;border-radius:26px}
@@ -51,12 +52,27 @@ header h1{max-width:720px}header>p{max-width:560px;color:var(--soft);font-size:1
 <div id="versus" hidden><p id="verdict"></p><button class="txt" id="remove" type="button">Remove comparison</button></div></div></section>
 
 <style>
+#method{margin-top:64px;background:var(--pale);border-radius:24px;padding:clamp(28px,4vw,44px)}#method>p{max-width:720px;margin-top:14px}
+#method ol{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:28px 36px}#method li{flex:1 1 250px}#method li p{font-size:16px}#method h3{font-size:24px}
+.acc{display:flex;flex-wrap:wrap;gap:20px 36px;margin-top:30px;padding-top:26px;border-top:1px solid #cfd5e3}.acc div{flex:1 1 200px;font-size:16px;line-height:1.4}.acc b{display:block;font:500 42px/1.05 var(--serif);color:var(--blue);margin-bottom:4px}
+</style>
+<section id="method"><h2>How expected earnings are calculated</h2>
+<p>Expected earnings are what a statistical model predicts for a college, based on patterns across all 1,355 colleges in the comparison.</p>
+<ol>
+<li><h3>What is measured</h3><p>Median annual earnings of former students who are working, 10 years after they first enrolled. For a four-year graduate, that is about six years into a career. It is not first-year pay or a total over time, and it includes students who didn't graduate.</p></li>
+<li><h3>What the model considers</h3><p>Admission rate, average SAT score, share of students with Pell Grants, enrollment, mix of majors, region, and public or private control.</p></li>
+<li><h3>How each prediction is made</h3><p>A linear regression learns how those factors relate to earnings. Each college's figure comes from a model trained without that college, so its own earnings never influence its prediction.</p></li>
+</ol>
+<div class="acc"><div><b>76%</b>of the variation in earnings between colleges is explained by the model</div><div><b>$5,600</b>is the average difference between predicted and actual earnings</div><div><b>65%</b>of colleges fall within 10% of their prediction, so small gaps are not meaningful</div></div>
+</section>
+
+<style>
 .story{margin-top:72px}.story>p{max-width:660px;color:var(--soft);margin-top:14px}
 #plot{display:block;width:100%;margin-top:22px;cursor:crosshair}#plot text{font:15px "Libre Franklin",sans-serif;fill:var(--ink)}#plot .ax{fill:var(--soft)}#plot .lb{font-weight:600;stroke:#fff;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
 #read{font-size:16px;margin-top:8px}
 </style>
-<section class="story"><h2 style="max-width:760px">Babson, Bentley, and Harvey Mudd out-earn schools just like them</h2>
-<p>Their former students earn 36% to 66% more than expected. The typical college with a similar focus lands about 2% below. Select any dot to see its college.</p>
+<section class="story"><h2 style="max-width:760px">Babson, Bentley, and Harvey Mudd outperform similar schools</h2>
+<p>Their former students earn 36% to 66% more than expected. The typical school with a similar academic focus falls about 2% below. Select any point to view that college.</p>
 <svg id="plot" role="img" aria-label="Scatter chart of expected and actual earnings for 1,355 colleges, with the chosen colleges marked. Colleges above the dashed line earn more than expected."></svg>
 <div id="read" aria-hidden="true"></div></section>
 
@@ -64,27 +80,27 @@ header h1{max-width:720px}header>p{max-width:560px;color:var(--soft);font-size:1
 #groups{display:flex;flex-wrap:wrap;gap:36px 40px;margin-top:28px}#groups>div{flex:1 1 280px}#groups p{margin-top:14px;font-size:16px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;border:0;background:none;padding:8px 0;min-height:44px;text-align:left;font-size:16px;line-height:1.25}.row i{grid-column:1/-1;height:8px;border-radius:4px;background:#a9b4d0}.row.star i{background:var(--blue)}.row:hover span{text-decoration:underline}
 </style>
-<section class="story"><h2>Twelve colleges stay near the top however you run the numbers</h2>
-<p>These ranked in the top 50 under all five versions of the model. They fall into three groups.</p>
+<section class="story"><h2>Twelve colleges rank near the top in every version of the model</h2>
+<p>To test the results, the ranking was repeated with five versions of the model. These colleges placed in the top 50 each time, and they fall into three groups.</p>
 <div id="groups">
-<div><h3>Tech and business</h3><div data-g="0"></div><p>Graduates may be landing in higher-paying careers like finance and tech, but these schools could also attract more driven students. Caltech has no SAT score in the data, so its expected earnings are too low.</p></div>
-<div><h3>Maritime</h3><div data-g="1"></div><p>Specialized training likely leads straight into well-paid jobs. The model has no variable for these programs.</p></div>
-<div><h3>Mostly online or adult students</h3><div data-g="2"></div><p>I expected older, more experienced students to explain these gaps. Adding average starting age to the model barely changed them, so the cause may be which adults enroll. The data can't show that. Embry-Riddle's figure also includes its traditional campuses.</p></div>
+<div><h3>Tech and business</h3><div data-g="0"></div><p>Graduates may enter higher-paying fields such as finance and technology, though these schools may also attract more driven students. Caltech has no SAT score in the data, so its expected earnings are likely understated.</p></div>
+<div><h3>Maritime</h3><div data-g="1"></div><p>Specialized training likely leads directly to well-paid careers. The model has no variable for these programs.</p></div>
+<div><h3>Mostly online or adult students</h3><div data-g="2"></div><p>One hypothesis was that older, more experienced students explain these gaps. Adding average starting age to the model barely changed them. Prior careers may play a role, but the data doesn't include them. Embry-Riddle's figure also covers its traditional campuses.</p></div>
 </div></section>
 
 <style>
 .dr{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center;margin:7px 0;font-size:16px;line-height:1.25}.dr div{position:relative;height:24px}.dr i{position:absolute;top:0;height:24px;border-radius:4px;background:var(--blue)}.dr i.n{background:var(--rust)}.dr b{position:absolute;line-height:25px;font-size:15px;font-weight:600}
 @media(max-width:600px){.dr{grid-template-columns:minmax(0,118px) minmax(0,1fr);font-size:15px}}
 </style>
-<section class="story"><h2>What goes with higher earnings</h2>
-<p>How much a college's earnings change when each factor rises by one standard deviation, with the others held fixed. These are patterns across colleges, not a promise for any one student.</p>
+<section class="story"><h2>Factors associated with higher earnings</h2>
+<p>The difference in a college's earnings associated with a one-standard-deviation increase in each factor, holding the others constant. These are patterns across colleges, not causes or predictions for individual students.</p>
 <div id="drivers" style="margin-top:22px;max-width:860px"></div></section>
 
 <style>.three{display:flex;flex-wrap:wrap;gap:28px 40px;border-top:1px solid #cfd5e3;margin-top:64px;padding-top:32px}.three div{flex:1 1 280px}footer{padding-block:36px 48px;font-size:15px;color:var(--soft)}</style>
 <section class="three">
-<div><h3>If you're choosing a college</h3><p>Look at actual earnings first. Columbia Southern beats expectations by 56%, but its former students typically earn $66,855. UVA beats them by 23%, at $96,468.</p><p style="margin-top:12px">Then use the gap to compare similar options, and ignore gaps under 10%, which are within the model's usual error.</p></div>
-<div><h3>How it works</h3><p>A linear regression predicts each college's earnings from its admissions, students, size, majors, region, and public or private control. It uses federal <a href="https://collegescorecard.ed.gov/data/">College Scorecard</a> data from October 2026 and explains 76% of the variation. Earnings are the median 10 years after students enrolled.</p><p style="margin-top:12px">The ranking covers colleges that mainly award bachelor's degrees and have at least 500 undergraduates. It leaves out those where at least half of degrees are in health fields.</p></div>
-<div><h3>What it can't tell you</h3><p>A gap doesn't prove the college caused it. Earnings cover only students who received federal financial aid, and region is only a rough stand-in for local pay.</p></div>
+<div><h3>Using this to choose a college</h3><p>Start with actual earnings. Columbia Southern exceeds expectations by 56%, but its median is $66,855. UVA exceeds them by 23%, with a median of $96,468.</p><p style="margin-top:12px">Then use the gap to compare similar options.</p></div>
+<div><h3>Data and coverage</h3><p>Data comes from the U.S. Department of Education's <a href="https://collegescorecard.ed.gov/data/">College Scorecard</a>, as of October 2026. The comparison covers colleges that mainly award bachelor's degrees and have at least 500 undergraduates. It excludes those where at least half of degrees are in health fields.</p></div>
+<div><h3>Limitations</h3><p>A gap does not prove that a college caused it, since the model can't account for factors such as motivation or family connections. Earnings cover only students who received federal financial aid, and region is only an approximate control for local pay.</p></div>
 </section></main>
 <footer>By Ryan Reid, Systems Engineering, University of Virginia. This independent project extends a team project for SYS 2201. It isn't affiliated with the Department of Education. <a href="https://github.com/ryanareid/college-scorecard">See the code on GitHub</a>.</footer>
 
@@ -6377,7 +6393,7 @@ const ALIAS={'University of Virginia-Main Campus':'uva','Massachusetts Institute
 const WHY={1:'It is not listed as currently open in this data.',2:"It doesn't mainly award bachelor's degrees, and this comparison covers only colleges that do.",3:'It has fewer than 500 undergraduates, too few to include.',4:'The Scorecard has no earnings figure for it.',5:"At least half of its degrees are in health fields, which aren't comparable to general colleges.",6:'It shares one earnings figure with a larger campus, so only that campus is ranked.',7:"It shares one earnings figure with a larger campus that isn't in this ranking."};
 const C=RANKED.map(([n,s,a,e,sat,ad,pe,u,t])=>({n,s,a,e,sat,ad,pe,u,t,g:a/e-1,sh:0}));
 [...C].sort((p,q)=>q.g-p.g).forEach((c,i)=>c.r=i+1);
-C.forEach(c=>{const p=Math.round(Math.abs(c.g)*100);c.pct=(c.g>=0?'+':'−')+p+'%';c.word=p<10?'About as expected':p+'% '+(c.g>=0?'more':'less')+' than expected'});
+C.forEach(c=>{const p=Math.round(Math.abs(c.g)*100);c.pct=(c.g>=0?'+':'−')+p+'%';c.word=p<10?'In line with expectations':p+'% '+(c.g>=0?'above':'below')+' expected'});
 const byName=n=>C.find(c=>c.n===n);
 const X=NOT_RANKED.map(([n,s,w,p])=>({n,s,w,p,x:1}));X.forEach(k=>{const c=k.w===6&&byName(k.p);if(c)c.sh++});
 const all=[...C,...X];all.forEach(c=>{c.k=norm(nice(c.n));c.al=ALIAS[c.n]||'';c.ws=(c.k+' '+c.al).split(' ')});
@@ -6401,12 +6417,12 @@ function card(c,i,m){const cls='card'+(i?' b':'');
  if(c.x)return `<article class="${cls}"><div class="big"><strong style="font-size:24px">Not in this ranking</strong></div><div class="info"><div><h2>${esc(nice(c.n))}</h2><p class="place">${esc(c.s)}</p></div><p>${WHY[c.w]}</p>${c.w===6&&byName(c.p)?`<p><button class="txt" style="padding:0" data-go="${i}">See ${esc(nice(c.p))}</button></p>`:''}</div></article>`;
  const notes=[];if(c.sat==null)notes.push('This college has no SAT score in the data, so its expected figure is a rougher estimate.');if(c.sh)notes.push(`This earnings figure covers ${c.sh+1} campuses, but the expected figure is based only on this one.`);
  return `<article class="${cls}"><div class="big"><b>${c.pct}</b><strong>${c.word}</strong><span>Ranked ${c.r.toLocaleString('en-US')} of 1,355 colleges</span></div><div class="info"><div><h2>${esc(nice(c.n))}</h2><p class="place">${esc(c.s)}, ${['','public','private nonprofit','private for-profit'][c.t]}, ${c.u.toLocaleString('en-US')} undergraduates</p></div>
- <div class="bar act"><div><span>What they earn</span><span>${usd(c.a)}</span></div><i style="width:${c.a/m*100}%"></i></div><div class="bar"><div><span>What you'd expect</span><span>${usd(c.e)}</span></div><i style="width:${c.e/m*100}%"></i></div>
- <div class="facts"><span><strong>${c.sat??'No'}</strong> average SAT</span>${c.ad==null?'<span>Admission rate not reported</span>':`<span><strong>${c.ad}%</strong> admitted</span>`}${c.pe==null?'':`<span><strong>${c.pe}%</strong> with Pell Grants</span>`}</div>${notes.map(n=>`<p class="note">${n}</p>`).join('')}</div></article>`}
+ <div class="bar act"><div><span>Actual earnings</span><span>${usd(c.a)}</span></div><i style="width:${c.a/m*100}%"></i></div><div class="bar"><div><span>Expected earnings</span><span>${usd(c.e)}</span></div><i style="width:${c.e/m*100}%"></i></div>
+ <div class="facts"><span>${c.sat==null?'Average SAT not reported':`<strong>${c.sat}</strong> average SAT`}</span>${c.ad==null?'<span>Admission rate not reported</span>':`<span><strong>${c.ad}%</strong> admitted</span>`}${c.pe==null?'':`<span><strong>${c.pe}%</strong> with Pell Grants</span>`}</div><p class="def">Median earnings 10 years after enrolling</p>${notes.map(n=>`<p class="note">${n}</p>`).join('')}</div></article>`}
 function show(){const L=two?[one,two]:[one],R=L.filter(c=>!c.x),m=Math.max(1,...R.map(c=>Math.max(c.a,c.e)));
  $('cards').className=two?'two':'';$('cards').innerHTML=L.map((c,i)=>card(c,i,m)).join('');$('cards').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const p=byName(L[b.dataset.go].p);if(+b.dataset.go){two=p===one?null:p}else{one=p;if(two===p)two=null}show()});
  $('versus').hidden=!two;$('add').hidden=!!two||!$('adding').hidden;
- if(two){let v='Only ranked colleges can be compared.';if(R.length===2){const a=one.a>=two.a?one:two,b=a===one?two:one,A=nice(a.n),B=nice(b.n);v=(a.a===b.a?'Former students of both earn the same.':`${A}'s former students earn ${usd(a.a-b.a)} more.`)+' '+(a.pct===b.pct?'Both land the same distance from expected.':(a.g>b.g?A:B)+' does better against expectations.')}$('verdict').textContent=v}
+ if(two){let v='Only ranked colleges can be compared.';if(R.length===2){const a=one.a>=two.a?one:two,b=a===one?two:one,A=nice(a.n),B=nice(b.n);v=(a.a===b.a?'Former students of both earn the same.':`${A}'s former students earn ${usd(a.a-b.a)} more.`)+' '+(a.pct===b.pct?'Both perform the same relative to expectations.':(a.g>b.g?A:B)+' performs better relative to expectations.')}$('verdict').textContent=v}
  mark()}
 
 const svg=$('plot');let W=0,H=0,px,py;
@@ -6417,7 +6433,7 @@ function draw(){W=svg.clientWidth;if(!W)return;H=Math.max(360,Math.min(W*.56,580
 function mark(){const g=$('mk');if(!g)return;const L=(two?[one,two]:[one]).filter(c=>!c.x);
  const dot=(c,t,f,big)=>{const x=px(c.e),y=py(c.a),room=Math.floor((Math.max(x-60,W-x-20)-16)/8.6),left=x-60>W-x-20;if(t.length>room)t=t.slice(0,room-1).trim()+'…';return `${big?`<line x1="${x}" x2="${x}" y1="${y}" y2="${py(c.e)}" stroke="${f}" stroke-width="3"/>`:''}<circle cx="${x}" cy="${y}" r="${big?10:6}" fill="${f}" stroke="#fff" stroke-width="3"/><text class="lb" x="${left?x-15:x+15}" y="${y+5}" text-anchor="${left?'end':'start'}">${esc(t)}</text>`};
  g.innerHTML=[['Harvey Mudd College','Harvey Mudd'],['Babson College','Babson'],['Bentley University','Bentley']].filter(k=>!L.some(c=>c.n===k[0])).map(k=>dot(byName(k[0]),k[1],'var(--ink)')).join('')+L.map(c=>dot(c,nice(c.n),c===two?'var(--rust)':'var(--blue)',1)).join('');
- $('read').innerHTML=L.map(c=>`<div><strong>${esc(nice(c.n))}:</strong> earns ${usd(c.a)}, expected ${usd(c.e)} (${c.pct})</div>`).join('')}
+ $('read').innerHTML=L.map(c=>`<div><strong>${esc(nice(c.n))}:</strong> actual ${usd(c.a)}, expected ${usd(c.e)} (${c.pct})</div>`).join('')}
 svg.addEventListener('click',e=>{if(!px)return;const b=svg.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let k,d=600;for(const c of C){const n=(px(c.e)-x)**2+(py(c.a)-y)**2;if(n<d){d=n;k=c}}if(k){one=k;if(two===k)two=null;show()}});
 const ro=new ResizeObserver(()=>{if(svg.clientWidth!==W)draw()});ro.observe(svg);
 
