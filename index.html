@@ -1,96 +1,92 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>College earnings explorer</title>
-<meta name="claude:search" content="Search 1,355 US colleges to compare what former students earn with what a regression model expects. Shows a scatter chart, a result card for the chosen college, the main findings, the method and its limits. A data project and college lookup tool in a map-like blue, cream and magenta design.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<meta name="description" content="Look up what a college's former students earn, and what you'd expect them to earn. Covers 1,355 U.S. colleges.">
+<meta name="claude:search" content="Search 1,355 US colleges to compare what former students earn with what a regression model expects, and add a second college to compare. Shows a result card, a scatter chart, twelve standout colleges in three groups, what goes with higher earnings, the method and its limits. A college lookup and comparison tool in white and cobalt blue with serif headings.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Libre+Franklin:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123444);--land:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#eaf3f3);--soft:light-dark(#445862,#a9bfc6);--brown:light-dark(#a8551b,#e39a62);--hit:light-dark(#d6127e,#ff5cb0);--line:light-dark(#c9cfc4,#2c434e);--dot:light-dark(#2f7f98,#6fb9cf)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
-body{margin:0;background:var(--land);color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
-.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
-h1,h2,h3{font-weight:800;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,50px)}h2{font-size:clamp(26px,3vw,36px);margin-bottom:14px}h3{font-size:20px;line-height:1.2}
-p{margin:0 0 14px;max-width:66ch}a{color:inherit}button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+:root{color-scheme:light;--ink:#10131c;--soft:#4a5166;--blue:#1a46d8;--rust:#b8400e;--pale:#f2f4f9;--line:#d5daea;--serif:Newsreader,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Libre Franklin","Segoe UI",sans-serif;overflow-x:clip}
+main,footer{max-width:1088px;margin:auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance}h1{font-size:clamp(38px,5.4vw,56px);line-height:1.03;letter-spacing:-.015em}h2{font-size:clamp(30px,4vw,42px);line-height:1.06}h3{font-size:26px;line-height:1.15;margin-bottom:8px}
+p{margin:0}a{color:var(--blue)}button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.txt{border:0;background:none;text-decoration:underline;min-height:44px;padding:0 8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body><main>
 
 <style>
-.top{background:var(--sea)}
-.top .lead{margin:14px 0 24px;font-size:18px}
-.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
-.find{position:relative}.find label{font-weight:600;display:block;margin-bottom:6px}
-#q{width:100%;height:54px;padding:4px 16px 0;font-size:18px;border:2px solid var(--ink);border-radius:6px;background:var(--land)}
-#list{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--land);border:2px solid var(--ink);border-radius:6px;max-height:340px;overflow:auto}
-#list li{padding:10px 12px;border-radius:4px;cursor:pointer;line-height:1.25}#list li[aria-selected=true]{background:var(--sea)}#list small{color:var(--soft);font-size:14px}
-.picks{display:flex;flex-wrap:wrap;gap:0 16px;margin:6px 0 18px}.picks button,.near button{background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
-#card h2{font-size:26px;margin:0}#card .place{color:var(--soft);margin:2px 0 14px;font-size:15px}
-.gap{font-size:clamp(46px,6vw,64px);font-weight:800;line-height:1;color:var(--hit)}.gapt{font-weight:600;margin:4px 0 16px}
-.bar{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font-size:15px}
-.bar div{display:flex;align-items:center;gap:8px}.bar i{height:22px;background:var(--dot);border-radius:2px;flex:none}.bar.act i{background:var(--hit)}.bar b{font-size:16px}
-.facts{display:flex;flex-wrap:wrap;gap:4px 22px;margin:14px 0;font-size:15px}.facts b{font-size:17px}
-.warn{font-size:15px;border:1px solid var(--brown);border-radius:6px;padding:9px 12px;margin:12px 0}
-.near{font-size:15px;margin-top:10px}.near button{font-size:15px;display:block;min-height:36px}
-figure{margin:0}#plot{display:block;width:100%;cursor:crosshair;background:var(--land);border-radius:6px}#plot text{fill:var(--ink);font:14px Overpass,sans-serif}figcaption{font-size:14px;margin-top:8px}
-@media(max-width:820px){.tool{grid-template-columns:minmax(0,1fr)}}
+header{padding:clamp(36px,6vw,68px) 0 40px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+header h1{max-width:720px}header>p{max-width:560px;color:var(--soft);font-size:18px}
+.find{position:relative;width:100%;text-align:left}header .find{max-width:680px;margin-top:12px}
+.find input{width:100%;height:66px;padding:0 28px;border:2px solid var(--ink);border-radius:33px;background:#fff;font-size:19px}
+.find ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 8px);margin:0;padding:8px;list-style:none;background:#fff;border:2px solid var(--ink);border-radius:20px;max-height:380px;overflow:auto}
+.find li{padding:11px 16px;border-radius:12px;cursor:pointer;line-height:1.3}.find li[aria-selected=true]{background:#e9eefc}.find small{font-size:15px;color:var(--soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
-<header class="band top"><div class="in">
-<h1>Which colleges beat their expected earnings?</h1>
-<p class="lead">Look up a college to compare what its former students earn with what you'd expect, given who it admits and what they study.</p>
-<div class="tool">
-<section aria-label="College lookup">
-<div class="find"><label for="q">Search for a college</label>
-<input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Loading colleges…" disabled>
-<ul id="list" role="listbox" aria-label="Matching colleges" hidden></ul></div>
-<div class="picks" id="picks"></div>
-<div id="card" aria-live="polite"></div>
-</section>
-<figure><svg id="plot" role="img" aria-label="Scatter chart of expected and actual earnings for 1,355 colleges. Colleges above the diagonal line earn more than expected."></svg>
-<figcaption>Each dot is a college. Above the line, former students earn more than expected. Select a dot to see its college.</figcaption></figure>
-</div></div></header>
+<header>
+<h1>Does your college beat its expected earnings?</h1>
+<p>See what former students earn, and what you'd expect given who the college admits and what they study.</p>
+<div class="find"><label class="sr" for="q">Search for a college</label><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="q-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Enter a college name or nickname"><ul id="q-list" role="listbox" aria-label="Matching colleges" hidden></ul></div>
+</header>
 
 <style>
-.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:28px}.finds h3{margin-bottom:12px}.finds p{font-size:16px;margin-top:14px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:2px 10px;width:100%;background:none;border:0;padding:7px 0;min-height:44px;text-align:left;cursor:pointer;font-size:15px;line-height:1.25}.row b{text-align:right}.row span:last-child{grid-column:1/-1;height:8px;background:var(--dot);border-radius:2px}.row.star span:last-child{background:var(--hit)}.row:hover span:first-child{text-decoration:underline}
-@media(max-width:820px){.finds{grid-template-columns:minmax(0,1fr)}}
+#cards{display:flex;flex-wrap:wrap;gap:24px}
+.card{flex:1 1 400px;display:flex;flex-wrap:wrap;border-radius:24px;overflow:hidden;background:var(--pale);--c:var(--blue)}.card.b{--c:var(--rust)}#cards.two .card{align-content:flex-start}
+.big{flex:1 1 280px;padding:32px 36px;background:var(--c);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.big b{font:500 clamp(76px,9vw,100px)/.95 var(--serif);letter-spacing:-.03em}.big strong{font-size:19px;font-weight:600}
+.info{flex:2 1 380px;padding:32px 36px;display:flex;flex-direction:column;gap:18px}.info h2{font-size:34px;line-height:1.1}.place{color:var(--soft);font-size:16px;margin-top:6px}
+.bar div{display:flex;justify-content:space-between;gap:12px;font-weight:600}.bar i{display:block;height:16px;margin-top:6px;border-radius:8px;background:#a9b4d0}.bar.act i{background:var(--c)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:16px}.note{font-size:15px;line-height:1.45;border-top:1px solid #cfd5e3;padding-top:12px}
+.cmp{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:18px}
+#add{min-height:48px;padding:0 24px;border:2px solid var(--ink);border-radius:24px;background:#fff;font-weight:600}#add:hover{background:#e9eefc}
+#adding{display:flex;align-items:flex-end;gap:12px;width:100%;max-width:560px}#adding label{display:block;font-weight:600;margin-bottom:6px}#adding input{height:52px;padding:0 20px;font-size:17px;border-radius:26px}
+#versus{text-align:center}#versus p{font:500 24px/1.25 var(--serif);text-wrap:balance}
+@media(max-width:600px){header .find input,#adding input{padding:0 18px;font-size:16px}.big,.info{padding:26px 24px}.card{flex-basis:100%}.big,.info{flex-basis:100%}}
 </style>
-<main>
-<section class="band" id="findings"><div class="in">
-<h2>Babson, Bentley, and Harvey Mudd make the strongest case for added value</h2>
-<p>Former students of these three earn 36% to 66% more than expected. The typical college with a similar focus lands about 2% below. Twelve colleges ranked in the top 50 under all five versions of the model, and they fall into three groups.</p>
-<div class="finds" id="groups">
+<section aria-label="Result"><div id="cards" aria-live="polite"></div>
+<div class="cmp"><button id="add" type="button">Add a college to compare</button>
+<div id="adding" hidden><div class="find"><label for="q2">Compare with</label><input id="q2" type="text" role="combobox" aria-expanded="false" aria-controls="q2-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Enter a college name or nickname"><ul id="q2-list" role="listbox" aria-label="Matching colleges" hidden></ul></div><button class="txt" id="cancel" type="button">Cancel</button></div>
+<div id="versus" hidden><p id="verdict"></p><button class="txt" id="remove" type="button">Remove comparison</button></div></div></section>
+
+<style>
+.story{margin-top:72px}.story>p{max-width:660px;color:var(--soft);margin-top:14px}
+#plot{display:block;width:100%;margin-top:22px;cursor:crosshair}#plot text{font:15px "Libre Franklin",sans-serif;fill:var(--ink)}#plot .ax{fill:var(--soft)}#plot .lb{font-weight:600;stroke:#fff;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+#read{font-size:16px;margin-top:8px}
+</style>
+<section class="story"><h2 style="max-width:760px">Babson, Bentley, and Harvey Mudd out-earn schools just like them</h2>
+<p>Their former students earn 36% to 66% more than expected. The typical college with a similar focus lands about 2% below. Select any dot to see its college.</p>
+<svg id="plot" role="img" aria-label="Scatter chart of expected and actual earnings for 1,355 colleges, with the chosen colleges marked. Colleges above the dashed line earn more than expected."></svg>
+<div id="read" aria-hidden="true"></div></section>
+
+<style>
+#groups{display:flex;flex-wrap:wrap;gap:36px 40px;margin-top:28px}#groups>div{flex:1 1 280px}#groups p{margin-top:14px;font-size:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;border:0;background:none;padding:8px 0;min-height:44px;text-align:left;font-size:16px;line-height:1.25}.row i{grid-column:1/-1;height:8px;border-radius:4px;background:#a9b4d0}.row.star i{background:var(--blue)}.row:hover span{text-decoration:underline}
+</style>
+<section class="story"><h2>Twelve colleges stay near the top however you run the numbers</h2>
+<p>These ranked in the top 50 under all five versions of the model. They fall into three groups.</p>
+<div id="groups">
 <div><h3>Tech and business</h3><div data-g="0"></div><p>Graduates may be landing in higher-paying careers like finance and tech, but these schools could also attract more driven students. Caltech has no SAT score in the data, so its expected earnings are too low.</p></div>
 <div><h3>Maritime</h3><div data-g="1"></div><p>Specialized training likely leads straight into well-paid jobs. The model has no variable for these programs.</p></div>
-<div><h3>Mostly online or adult students</h3><div data-g="2"></div><p>I expected older, more experienced students to explain these gaps. Adding average starting age to the model barely changed them, so the cause may be which adults enroll. The data can't show that. Embry-Riddle's earnings figure also includes its traditional campuses.</p></div>
-</div></div></section>
-
-<style>
-.use{background:var(--sea)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
-.dr{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:15px;margin:5px 0}.dr div{position:relative;height:22px}.dr i{position:absolute;top:0;height:22px;border-radius:2px;background:var(--dot)}.dr i.n{background:var(--brown)}.dr b{position:absolute;top:0;line-height:24px;font-size:14px}
-@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band use"><div class="in two">
-<div><h2>If you're choosing a college</h2>
-<p><b>Look at actual earnings first.</b> Beating expectations isn't the same as earning a lot. Columbia Southern beats them by 56%, but its typical earnings are $66,855. The University of Virginia beats them by 23%, at $96,468.</p>
-<p><b>Then use the gap to compare similar options,</b> such as two colleges you could realistically get into.</p>
-<p><b>Ignore small gaps.</b> The model is off by about $5,600 on average, and about two-thirds of colleges land within 10% of expected.</p></div>
-<div><h2>What goes with higher earnings</h2><div id="drivers"></div>
-<p style="font-size:15px;margin-top:12px">Change in a college's earnings when each factor rises by one standard deviation, with the others held fixed. These are patterns across colleges, not a promise for any one student.</p></div>
+<div><h3>Mostly online or adult students</h3><div data-g="2"></div><p>I expected older, more experienced students to explain these gaps. Adding average starting age to the model barely changed them, so the cause may be which adults enroll. The data can't show that. Embry-Riddle's figure also includes its traditional campuses.</p></div>
 </div></section>
 
-<section class="band"><div class="in two">
-<div><h2>How it works</h2>
-<p>The data is the U.S. Department of Education's <a href="https://collegescorecard.ed.gov/data/">College Scorecard</a>, using the file available in October 2026. Earnings are the median 10 years after students first enrolled.</p>
-<p>A linear regression predicts earnings from admission rate, SAT scores, share of students with Pell Grants, size, majors, region, and public or private control. It explains 76% of the variation between colleges. Each prediction comes from a model that never saw that college.</p>
-<p>The ranking covers colleges that mainly award bachelor's degrees and have at least 500 undergraduates. It leaves out those where at least half of degrees are in health fields.</p></div>
-<div><h2>What it can't tell you</h2>
-<p><b>Whether the college caused the gap.</b> It also reflects anything the model leaves out, such as students' ambition or family connections.</p>
-<p><b>How everyone does.</b> Earnings cover only students who received federal financial aid.</p>
-<p><b>Local differences.</b> Region is only a rough stand-in for local pay and cost of living.</p>
-<p><b>As much about colleges with no SAT score.</b> About a third don't report one, so the model fills in a typical value. Search results flag these.</p></div>
-</div></section></main>
+<style>
+.dr{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center;margin:7px 0;font-size:16px;line-height:1.25}.dr div{position:relative;height:24px}.dr i{position:absolute;top:0;height:24px;border-radius:4px;background:var(--blue)}.dr i.n{background:var(--rust)}.dr b{position:absolute;line-height:25px;font-size:15px;font-weight:600}
+@media(max-width:600px){.dr{grid-template-columns:minmax(0,118px) minmax(0,1fr);font-size:15px}}
+</style>
+<section class="story"><h2>What goes with higher earnings</h2>
+<p>How much a college's earnings change when each factor rises by one standard deviation, with the others held fixed. These are patterns across colleges, not a promise for any one student.</p>
+<div id="drivers" style="margin-top:22px;max-width:860px"></div></section>
 
-<footer class="band" style="border-top:1px solid var(--line);padding-block:28px;font-size:15px"><div class="in"><p style="margin:0">By Ryan Reid, Systems Engineering, University of Virginia. This independent project extends a team project for SYS 2201. It isn't affiliated with the Department of Education. <a href="https://github.com/ryanareid07-sys/college-scorecard">See the code on GitHub</a>.</p></div></footer>
+<style>.three{display:flex;flex-wrap:wrap;gap:28px 40px;border-top:1px solid #cfd5e3;margin-top:64px;padding-top:32px}.three div{flex:1 1 280px}footer{padding-block:36px 48px;font-size:15px;color:var(--soft)}</style>
+<section class="three">
+<div><h3>If you're choosing a college</h3><p>Look at actual earnings first. Columbia Southern beats expectations by 56%, but its former students typically earn $66,855. UVA beats them by 23%, at $96,468.</p><p style="margin-top:12px">Then use the gap to compare similar options, and ignore gaps under 10%, which are within the model's usual error.</p></div>
+<div><h3>How it works</h3><p>A linear regression predicts each college's earnings from its admissions, students, size, majors, region, and public or private control. It uses federal <a href="https://collegescorecard.ed.gov/data/">College Scorecard</a> data from October 2026 and explains 76% of the variation. Earnings are the median 10 years after students enrolled.</p><p style="margin-top:12px">The ranking covers colleges that mainly award bachelor's degrees and have at least 500 undergraduates. It leaves out those where at least half of degrees are in health fields.</p></div>
+<div><h3>What it can't tell you</h3><p>A gap doesn't prove the college caused it. Earnings cover only students who received federal financial aid, and region is only a rough stand-in for local pay.</p></div>
+</section></main>
+<footer>By Ryan Reid, Systems Engineering, University of Virginia. This independent project extends a team project for SYS 2201. It isn't affiliated with the Department of Education. <a href="https://github.com/ryanareid07-sys/college-scorecard">See the code on GitHub</a>.</footer>
 
 <script>
 // College results from analysis.ipynb: name, state, actual, expected, SAT, admit %, Pell %, undergrads, control, in top 50 every time
@@ -6374,65 +6370,61 @@ const NOT_RANKED=[
 </script>
 <script>
 {
-const $=i=>document.getElementById(i),usd=n=>'$'+n.toLocaleString('en-US'),pct=x=>Math.round(Math.abs(x)*100)+'%';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i),usd=n=>'$'+n.toLocaleString('en-US'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’.]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
 const nice=s=>s.replace(/-Main Campus$/,'');
 const ALIAS={'University of Virginia-Main Campus':'uva','Massachusetts Institute of Technology':'mit','California Institute of Technology':'caltech','University of Colorado Boulder':'cu boulder','Virginia Polytechnic Institute and State University':'virginia tech vt','University of California-Los Angeles':'ucla','University of California-Berkeley':'uc berkeley cal','University of Southern California':'usc','New York University':'nyu','University of Pennsylvania':'upenn penn','Georgia Institute of Technology-Main Campus':'georgia tech','University of North Carolina at Chapel Hill':'unc','Pennsylvania State University-Main Campus':'penn state','Louisiana State University and Agricultural & Mechanical College':'lsu','Texas A&M University-College Station':'texas a and m tamu','Brigham Young University':'byu','The University of Texas at Austin':'ut austin','Ohio State University-Main Campus':'osu','James Madison University':'jmu','Virginia Commonwealth University':'vcu','George Mason University':'gmu','Colorado State University-Fort Collins':'csu','William & Mary':'college of william and mary'};
-const WHY={1:'It is not listed as currently open in this data.',2:"It doesn't mainly award bachelor's degrees, and this comparison covers only colleges that do.",3:'It has fewer than 500 undergraduates, too few to include.',4:'The Scorecard has no earnings figure for it.',5:"At least half of its degrees are in health fields, which aren't comparable to general colleges.",7:"It shares one earnings figure with a larger campus that isn't in this ranking."};
-const G=[['Harvey Mudd College','Babson College','Bentley University','California Institute of Technology'],['Cal Poly Maritime Academy','SUNY Maritime College'],['Embry-Riddle Aeronautical University-Worldwide','Columbia Southern University','Colorado State University Global','Excelsior University','Charter Oak State College','Metropolitan State University']];
-const STAR=G[0].slice(0,3);
-const D=[['Engineering degrees',7.4],['Business degrees',4.6],['Average SAT',4.6],['Social science degrees',4.5],['Size',4.4],['Health degrees',4.2],['Computer science degrees',2.1],['Biology degrees',1.5],['Psychology degrees',1.5],['Education degrees',.3],['Arts degrees',-.4],['Admission rate',-2.4],['Pell Grant share',-6.1]];
-const span=18,z=6.1/span*100;
-$('drivers').innerHTML=D.map(([n,v])=>{const w=Math.abs(v)/span*100;return `<div class="dr"><span>${n}</span><div>${v>0?`<i style="left:${z}%;width:${w}%"></i><b style="left:calc(${z+w}% + 6px)">+${v}%</b>`:`<i class="n" style="left:${z-w}%;width:${w}%"></i><b style="left:calc(${z}% + 6px)">−${-v}%</b>`}</div></div>`}).join('');
-
-let C=[],X=[],all=[],sel=null,opts=[],cur=-1;
+const WHY={1:'It is not listed as currently open in this data.',2:"It doesn't mainly award bachelor's degrees, and this comparison covers only colleges that do.",3:'It has fewer than 500 undergraduates, too few to include.',4:'The Scorecard has no earnings figure for it.',5:"At least half of its degrees are in health fields, which aren't comparable to general colleges.",6:'It shares one earnings figure with a larger campus, so only that campus is ranked.',7:"It shares one earnings figure with a larger campus that isn't in this ranking."};
+const C=RANKED.map(([n,s,a,e,sat,ad,pe,u,t])=>({n,s,a,e,sat,ad,pe,u,t,g:a/e-1,sh:0}));
+[...C].sort((p,q)=>q.g-p.g).forEach((c,i)=>c.r=i+1);
+C.forEach(c=>{const p=Math.round(Math.abs(c.g)*100);c.pct=(c.g>=0?'+':'−')+p+'%';c.word=p<10?'About as expected':p+'% '+(c.g>=0?'more':'less')+' than expected'});
 const byName=n=>C.find(c=>c.n===n);
-function pick(c,scroll){sel=c;const q=$('q');q.value='';close();
- if(c.x){$('card').innerHTML=`<h2>${esc(nice(c.n))}</h2><p class="place">${esc(c.s)}</p><p><b>Not in this comparison.</b> ${c.w===6?'It shares one earnings figure with a larger campus, so only that campus is ranked.':WHY[c.w]}</p>`;
-  if(c.w===6){const p=byName(c.p);if(p){const b=document.createElement('button');b.textContent='See '+nice(p.n);b.className='go';b.onclick=()=>pick(p);const w=document.createElement('div');w.className='near';w.append(b);$('card').append(w)}}
- }else{
-  const m=Math.max(c.a,c.e),t=c.g>=0?'more':'less',near=C.filter(k=>k!==c).sort((a,b)=>Math.abs(a.e-c.e)-Math.abs(b.e-c.e)).slice(0,4);
-  $('card').innerHTML=`<h2>${esc(nice(c.n))}</h2><p class="place">${esc(c.s)}, ${['','public','private nonprofit','private for-profit'][c.t]}, ${c.u.toLocaleString('en-US')} undergraduates</p>
-  <div class="gap">${c.g>=0?'+':'−'}${pct(c.g)}</div><p class="gapt">${Math.abs(c.g)<.1?'About as expected':'Former students earn '+pct(c.g)+' '+t+' than expected'}. Ranked ${c.r.toLocaleString('en-US')} of ${C.length.toLocaleString('en-US')}.</p>
-  <div class="bar act"><span>Actual</span><div><i style="width:${c.a/m*66}%"></i><b>${usd(c.a)}</b></div></div><div class="bar"><span>Expected</span><div><i style="width:${c.e/m*66}%"></i><b>${usd(c.e)}</b></div></div>
-  <div class="facts"><span><b>${c.sat??'None'}</b> average SAT</span><span><b>${c.ad==null?'Not reported':c.ad+'%'}</b> admitted</span><span><b>${c.pe==null?'Not reported':c.pe+'%'}</b> with Pell Grants</span></div>
-  ${c.sat==null?'<p class="warn">No SAT score in the data, so treat the expected figure as a rougher estimate.</p>':''}${c.sh?'<p class="warn">This earnings figure is shared by '+(c.sh+1)+' campuses, but the expected figure is based only on this one.</p>':''}<div class="near"><b>Similar expected earnings</b></div>`;
-  near.forEach(k=>{const b=document.createElement('button');b.textContent=`${nice(k.n)}, ${k.s}: earns ${usd(k.a)}`;b.onclick=()=>pick(k);$('card').lastElementChild.append(b)});
- }
- mark();if(scroll)$('q').scrollIntoView({block:'center'})}
-function close(){$('list').hidden=true;$('q').setAttribute('aria-expanded','false');$('q').removeAttribute('aria-activedescendant');cur=-1}
-function search(){const s=norm($('q').value);if(!s)return close();const T=s.split(' ');
- opts=all.map(c=>{let k=0;if(c.al&&c.al.split(' ').includes(s)||c.al===s)k=100;else if(c.k===s)k=90;else if(c.k.startsWith(s))k=60;else if(T.every(t=>c.ws.some(w=>w.startsWith(t))))k=30;else return 0;return[k-(c.x?25:0)+Math.log10((c.u||1)+1),c]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,8).map(o=>o[1]);
- $('list').innerHTML=opts.length?opts.map((c,i)=>`<li role="option" id="o${i}" aria-selected="false" data-i="${i}">${esc(nice(c.n))} <small>${esc(c.s)}${c.x?', not in this comparison':''}</small></li>`).join(''):'<li role="option" aria-disabled="true" aria-selected="false">No matching college. Try fewer words or the full name.</li>';
- $('list').hidden=false;$('q').setAttribute('aria-expanded','true');move(opts.length?0:-1)}
-function move(i){cur=i;[...$('list').children].forEach((l,j)=>{l.setAttribute('aria-selected',j===i);if(j===i){l.scrollIntoView({block:'nearest'});$('q').setAttribute('aria-activedescendant',l.id)}})}
-$('q').addEventListener('input',search);$('q').addEventListener('focus',search);
-$('q').addEventListener('keydown',e=>{if($('list').hidden)return;const n=opts.length;if(e.key==='ArrowDown'&&n){e.preventDefault();move((cur+1)%n)}else if(e.key==='ArrowUp'&&n){e.preventDefault();move((cur-1+n)%n)}else if(e.key==='Enter'&&opts[cur]){e.preventDefault();pick(opts[cur])}else if(e.key==='Escape')close()});
-$('list').addEventListener('pointerdown',e=>e.preventDefault());$('list').addEventListener('click',e=>{const l=e.target.closest('[data-i]');if(l)pick(opts[l.dataset.i])});$('q').addEventListener('blur',close);
+const X=NOT_RANKED.map(([n,s,w,p])=>({n,s,w,p,x:1}));X.forEach(k=>{const c=k.w===6&&byName(k.p);if(c)c.sh++});
+const all=[...C,...X];all.forEach(c=>{c.k=norm(nice(c.n));c.al=ALIAS[c.n]||'';c.ws=(c.k+' '+c.al).split(' ')});
+let one=byName('University of Virginia-Main Campus'),two=null;
 
-let W=0,H=0,px,py;const svg=$('plot'),lo=15000,hi=175000;
-function draw(){W=svg.clientWidth;if(!W||!C.length)return;H=Math.min(W*.86,560);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';const L=52,R=14,T=34,B=46;
- px=v=>L+(v-lo)/(125000-lo)*(W-L-R);py=v=>H-B-(v-lo)/(hi-lo)*(H-T-B);
- let h='';for(const v of[40,80,120,160])h+=`<line x1="${L}" x2="${W-R}" y1="${py(v*1e3)}" y2="${py(v*1e3)}" stroke="var(--line)"/><text x="${L-8}" y="${py(v*1e3)+5}" text-anchor="end">$${v}k</text>`;
- for(const v of[40,60,80,100,120])h+=`<text x="${px(v*1e3)}" y="${H-B+20}" text-anchor="middle">$${v}k</text>`;
- h+=`<text x="${L}" y="20" style="font-weight:600">Actual earnings</text><text x="${W-R}" y="${H-7}" text-anchor="end" style="font-weight:600">Expected earnings</text>`;
- h+=C.map(c=>`<circle cx="${px(c.e).toFixed(1)}" cy="${py(c.a).toFixed(1)}" r="3" fill="var(--dot)" fill-opacity=".5"/>`).join('');
- h+=`<line x1="${px(lo)}" y1="${py(lo)}" x2="${px(125000)}" y2="${py(125000)}" stroke="var(--brown)" stroke-width="2"/>`;
- h+='<g id="stars"></g><g id="mk"></g>';svg.innerHTML=h;mark()}
-function lab(c,col,r,bold){const x=px(c.e),y=py(c.a),full=nice(c.n).replace(/ (College|University)$/,''),room=Math.floor(Math.max(x-60,W-x-24)/8.5),n=full.length>room?full.slice(0,room-1).trim()+'…':full,end=bold?x-60>W-x-24:x+r+6+n.length*9>W;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="var(--land)" stroke-width="2"/><text x="${end?x-r-6:x+r+6}" y="${y+5}" text-anchor="${end?'end':'start'}" style="font-weight:${bold?800:600};paint-order:stroke;stroke:var(--land);stroke-width:5px">${esc(n)}</text>`}
-function mark(){if(!$('mk'))return;$('stars').innerHTML=STAR.map(byName).filter(c=>c&&c!==sel).map(c=>lab(c,'var(--ink)',5)).join('');$('mk').innerHTML=sel&&!sel.x?lab(sel,'var(--hit)',8,1):''}
-svg.addEventListener('click',e=>{if(!px)return;const b=svg.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=1e9,k;for(const c of C){const d=(px(c.e)-x)**2+(py(c.a)-y)**2;if(d<m){m=d;k=c}}if(m<900)pick(k)});
+function find(q){const s=norm(q),T=s.split(' ');if(!s)return[];return all.map(c=>{let k;if(c.al===s||c.al.split(' ').includes(s))k=100;else if(c.k===s)k=90;else if(c.k.startsWith(s))k=60;else if(T.every(t=>c.ws.some(w=>w.startsWith(t))))k=30;else return 0;return[k-(c.x?25:0)+Math.log10((c.u||1)+1),c]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,7).map(o=>o[1])}
+function box(id,done){const q=$(id),L=$(id+'-list');let hits=[],cur=-1;
+ const close=()=>{L.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')};
+ const move=i=>{cur=i;[...L.children].forEach((l,j)=>{l.setAttribute('aria-selected',j===i);if(j===i&&l.id){l.scrollIntoView({block:'nearest'});q.setAttribute('aria-activedescendant',l.id)}})};
+ const take=c=>{q.value='';close();done(c)};
+ const run=()=>{if(!norm(q.value))return close();hits=find(q.value);L.innerHTML=hits.length?hits.map((c,i)=>`<li role="option" id="${id}-${i}" data-i="${i}">${esc(nice(c.n))} <small>${esc(c.s)}${c.x?', not ranked':''}</small></li>`).join(''):'<li role="option" aria-disabled="true">No matching college. Try fewer words or the full name.</li>';L.hidden=false;q.setAttribute('aria-expanded','true');move(hits.length?0:-1)};
+ q.addEventListener('input',run);q.addEventListener('focus',run);q.addEventListener('blur',close);
+ q.addEventListener('keydown',e=>{if(L.hidden)return;const n=hits.length;if(e.key==='ArrowDown'&&n){e.preventDefault();move((cur+1)%n)}else if(e.key==='ArrowUp'&&n){e.preventDefault();move((cur-1+n)%n)}else if(e.key==='Enter'&&hits[cur]){e.preventDefault();take(hits[cur])}else if(e.key==='Escape')close()});
+ L.addEventListener('pointerdown',e=>e.preventDefault());L.addEventListener('click',e=>{const l=e.target.closest('[data-i]');if(l)take(hits[l.dataset.i])})}
+box('q',c=>{one=c;if(two===c)two=null;show()});
+box('q2',c=>{if(c===one)return;two=c;$('adding').hidden=true;show()});
+$('add').onclick=()=>{$('adding').hidden=false;$('add').hidden=true;$('q2').focus()};
+$('cancel').onclick=$('remove').onclick=()=>{two=null;$('adding').hidden=true;$('q2').value='';show();$('add').focus()};
+
+function card(c,i,m){const cls='card'+(i?' b':'');
+ if(c.x)return `<article class="${cls}"><div class="big"><strong style="font-size:24px">Not in this ranking</strong></div><div class="info"><div><h2>${esc(nice(c.n))}</h2><p class="place">${esc(c.s)}</p></div><p>${WHY[c.w]}</p>${c.w===6&&byName(c.p)?`<p><button class="txt" style="padding:0" data-go="${i}">See ${esc(nice(c.p))}</button></p>`:''}</div></article>`;
+ const notes=[];if(c.sat==null)notes.push('This college has no SAT score in the data, so its expected figure is a rougher estimate.');if(c.sh)notes.push(`This earnings figure covers ${c.sh+1} campuses, but the expected figure is based only on this one.`);
+ return `<article class="${cls}"><div class="big"><b>${c.pct}</b><strong>${c.word}</strong><span>Ranked ${c.r.toLocaleString('en-US')} of 1,355 colleges</span></div><div class="info"><div><h2>${esc(nice(c.n))}</h2><p class="place">${esc(c.s)}, ${['','public','private nonprofit','private for-profit'][c.t]}, ${c.u.toLocaleString('en-US')} undergraduates</p></div>
+ <div class="bar act"><div><span>What they earn</span><span>${usd(c.a)}</span></div><i style="width:${c.a/m*100}%"></i></div><div class="bar"><div><span>What you'd expect</span><span>${usd(c.e)}</span></div><i style="width:${c.e/m*100}%"></i></div>
+ <div class="facts"><span><strong>${c.sat??'No'}</strong> average SAT</span>${c.ad==null?'<span>Admission rate not reported</span>':`<span><strong>${c.ad}%</strong> admitted</span>`}${c.pe==null?'':`<span><strong>${c.pe}%</strong> with Pell Grants</span>`}</div>${notes.map(n=>`<p class="note">${n}</p>`).join('')}</div></article>`}
+function show(){const L=two?[one,two]:[one],R=L.filter(c=>!c.x),m=Math.max(1,...R.map(c=>Math.max(c.a,c.e)));
+ $('cards').className=two?'two':'';$('cards').innerHTML=L.map((c,i)=>card(c,i,m)).join('');$('cards').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const p=byName(L[b.dataset.go].p);if(+b.dataset.go){two=p===one?null:p}else{one=p;if(two===p)two=null}show()});
+ $('versus').hidden=!two;$('add').hidden=!!two||!$('adding').hidden;
+ if(two){let v='Only ranked colleges can be compared.';if(R.length===2){const a=one.a>=two.a?one:two,b=a===one?two:one,A=nice(a.n),B=nice(b.n);v=(a.a===b.a?'Former students of both earn the same.':`${A}'s former students earn ${usd(a.a-b.a)} more.`)+' '+(a.pct===b.pct?'Both land the same distance from expected.':(a.g>b.g?A:B)+' does better against expectations.')}$('verdict').textContent=v}
+ mark()}
+
+const svg=$('plot');let W=0,H=0,px,py;
+function draw(){W=svg.clientWidth;if(!W)return;H=Math.max(360,Math.min(W*.56,580));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ px=v=>54+(v-15e3)/11e4*(W-68);py=v=>H-46-(v-15e3)/16e4*(H-76);const small=W<560;
+ svg.innerHTML=[40,80,120,160].map(v=>`<line x1="54" x2="${W-14}" y1="${py(v*1e3)}" y2="${py(v*1e3)}" stroke="var(--line)"/><text class="ax" x="46" y="${py(v*1e3)+5}" text-anchor="end">$${v}k</text>`).join('')+(small?[40,80,120]:[40,60,80,100,120]).map(v=>`<text class="ax" x="${px(v*1e3)}" y="${H-25}" text-anchor="middle">$${v}k</text>`).join('')
+ +`<text x="54" y="16" style="font-weight:600">Actual earnings</text><text x="${W-14}" y="${H-4}" text-anchor="end" style="font-weight:600">Expected earnings</text><path d="${C.map(c=>'M'+px(c.e).toFixed(1)+' '+py(c.a).toFixed(1)+'h0').join('')}" stroke="#7f92c9" stroke-opacity=".5" stroke-width="${small?5:7}" stroke-linecap="round"/><path d="M${px(15e3)} ${py(15e3)}L${px(125e3)} ${py(125e3)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-14}" y="${py(small?34e3:66e3)}" text-anchor="end">${small?'Dashed: expected':'Dashed line: as expected'}</text><g id="mk"></g>`;mark()}
+function mark(){const g=$('mk');if(!g)return;const L=(two?[one,two]:[one]).filter(c=>!c.x);
+ const dot=(c,t,f,big)=>{const x=px(c.e),y=py(c.a),room=Math.floor((Math.max(x-60,W-x-20)-16)/8.6),left=x-60>W-x-20;if(t.length>room)t=t.slice(0,room-1).trim()+'…';return `${big?`<line x1="${x}" x2="${x}" y1="${y}" y2="${py(c.e)}" stroke="${f}" stroke-width="3"/>`:''}<circle cx="${x}" cy="${y}" r="${big?10:6}" fill="${f}" stroke="#fff" stroke-width="3"/><text class="lb" x="${left?x-15:x+15}" y="${y+5}" text-anchor="${left?'end':'start'}">${esc(t)}</text>`};
+ g.innerHTML=[['Harvey Mudd College','Harvey Mudd'],['Babson College','Babson'],['Bentley University','Bentley']].filter(k=>!L.some(c=>c.n===k[0])).map(k=>dot(byName(k[0]),k[1],'var(--ink)')).join('')+L.map(c=>dot(c,nice(c.n),c===two?'var(--rust)':'var(--blue)',1)).join('');
+ $('read').innerHTML=L.map(c=>`<div><strong>${esc(nice(c.n))}:</strong> earns ${usd(c.a)}, expected ${usd(c.e)} (${c.pct})</div>`).join('')}
+svg.addEventListener('click',e=>{if(!px)return;const b=svg.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let k,d=600;for(const c of C){const n=(px(c.e)-x)**2+(py(c.a)-y)**2;if(n<d){d=n;k=c}}if(k){one=k;if(two===k)two=null;show()}});
 const ro=new ResizeObserver(()=>{if(svg.clientWidth!==W)draw()});ro.observe(svg);
 
-const hot=window.claude?.hot;let start=hot?.data?.n;hot?.ready?.(d=>{start=d?.n;const c=start&&all.find(k=>k.n===d.n&&k.s===d.s);if(c)pick(c)});hot?.snapshot?.(()=>sel?{n:sel.n,s:sel.s}:{});
-Promise.resolve([RANKED,NOT_RANKED]).then(([a,b])=>{
- C=a.map(([n,s,ac,e,sat,ad,pe,u,t])=>({n,s,a:ac,e,sat,ad,pe,u,t,g:ac/e-1}));[...C].sort((p,q)=>q.g-p.g).forEach((c,i)=>c.r=i+1);
- X=b.map(([n,s,w,p])=>({n,s,w,p,x:1}));X.forEach(k=>{const c=k.w===6&&C.find(o=>o.n===k.p);if(c)c.sh=(c.sh||0)+1});all=[...C,...X];all.forEach(c=>{c.k=norm(nice(c.n));c.al=ALIAS[c.n]||'';c.ws=(c.k+' '+c.al).split(' ')});
- $('q').disabled=false;$('q').placeholder='Enter a college name or nickname';
- for(const n of['University of Virginia-Main Campus','University of Colorado Boulder','Harvey Mudd College','Babson College']){const c=byName(n),t=document.createElement('button');t.textContent={'University of Virginia-Main Campus':'UVA','University of Colorado Boulder':'CU Boulder'}[n]||nice(n).replace(/ College$/,'');t.onclick=()=>pick(c);$('picks').append(t)}
- document.querySelectorAll('[data-g]').forEach(el=>G[el.dataset.g].map(byName).sort((p,q)=>q.g-p.g).forEach(c=>{const r=document.createElement('button');r.className='row'+(STAR.includes(c.n)?' star':'');r.innerHTML=`<span>${esc(nice(c.n))}</span><b>+${pct(c.g)}</b><span style="width:${c.g*100}%"></span>`;r.onclick=()=>pick(c,1);el.append(r)}));
- draw();if(!sel)pick(all.find(c=>c.n===start)||byName('University of Virginia-Main Campus'));
-}).catch(()=>{$('q').placeholder='Search is unavailable';$('card').innerHTML='<p><b>The college data didn\'t load.</b> Reload the page to try again.</p>'});
+const D=[['Engineering degrees',7.4],['Business degrees',4.6],['Average SAT',4.6],['Social science degrees',4.5],['Size',4.4],['Health degrees',4.2],['Computer science degrees',2.1],['Biology degrees',1.5],['Psychology degrees',1.5],['Education degrees',.3],['Arts degrees',-.4],['Admission rate',-2.4],['Pell Grant share',-6.1]],S=18,Z=6.1/S*100;
+$('drivers').innerHTML=D.map(([n,v])=>{const w=Math.abs(v)/S*100;return `<div class="dr"><span>${n}</span><div>${v>0?`<i style="left:${Z}%;width:${w}%"></i><b style="left:calc(${Z+w}% + 7px)">+${v}%</b>`:`<i class="n" style="left:${Z-w}%;width:${w}%"></i><b style="left:calc(${Z}% + 7px)">−${-v}%</b>`}</div></div>`}).join('');
+const G=[['Harvey Mudd College','Babson College','Bentley University','California Institute of Technology'],['Cal Poly Maritime Academy','SUNY Maritime College'],['Embry-Riddle Aeronautical University-Worldwide','Columbia Southern University','Colorado State University Global','Excelsior University','Charter Oak State College','Metropolitan State University']];
+document.querySelectorAll('[data-g]').forEach(el=>G[el.dataset.g].map(byName).sort((p,q)=>q.g-p.g).forEach(c=>{const b=document.createElement('button');b.type='button';b.className='row'+(/^(Babson|Bentley|Harvey)/.test(c.n)?' star':'');b.innerHTML=`<span>${esc(nice(c.n))}</span><strong>${c.pct}</strong><i style="width:${c.g*100}%"></i>`;b.onclick=()=>{one=c;if(two===c)two=null;show();$('q').scrollIntoView({block:'center'})};el.append(b)}));
+show();draw();
 }
 </script></body></html>
