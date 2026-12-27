@@ -1,6 +1,6 @@
 # Which colleges beat their expected earnings?
 
-**[Open the live site](https://ryanareid07-sys.github.io/college-scorecard/)**
+**[Open the live site](https://ryanareid.github.io/college-scorecard/)**
 
 > **Finding:** Out of 1,355 colleges, Babson, Bentley, and Harvey Mudd make the strongest case for added value. Their former students earn 36% to 66% more than expected, while the typical college with a similar focus lands right around expectations.
 
